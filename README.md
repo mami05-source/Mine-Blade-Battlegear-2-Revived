@@ -1,6 +1,6 @@
 <div align="center">
 
-# ⚔️ Mine & Blade: Battlegear 2 - Reforged
+# ⚔️ Mine & Blade: Battlegear 2 - Revived
 
 **Classic combat, dual wielding, shields, and custom arrows — rebuilt for Minecraft 1.12.2**
 
@@ -12,7 +12,7 @@
 
 ---
 
-> **Mine & Blade: Battlegear 2 - Reforged** is an unofficial port of the classic combat mod **Mine & Blade: Battlegear 2** to **Minecraft 1.12.2 (Forge)**.
+> **Mine & Blade: Battlegear 2 - Revived** is an unofficial port of the classic combat mod **Mine & Blade: Battlegear 2** to **Minecraft 1.12.2 (Forge)**.
 > Designed to bring back balanced, engaging melee and ranged combat with dual wielding, stamina-based shields, and specialized quiver mechanics.
 
 ---
@@ -68,8 +68,8 @@
 
 ```bash
 # 1. Clone the repository
-git clone [https://github.com/mami05-source/Mine-Blade-Battlegear-2-Reforged.git](https://github.com/mami05-source/Mine-Blade-Battlegear-2-Reforged.git)
-cd Mine-Blade-Battlegear-2-Reforged
+git clone [https://github.com/mami05-source/Mine-Blade-Battlegear-2-Revived.git](https://github.com/mami05-source/Mine-Blade-Battlegear-2-Revived.git)
+cd Mine-Blade-Battlegear-2-Revived
 
 # 2. Setup your IDE workspace
 gradlew genIntellijRuns   # For IntelliJ IDEA
