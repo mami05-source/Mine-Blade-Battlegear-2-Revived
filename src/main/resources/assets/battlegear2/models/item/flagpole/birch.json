@@ -1,0 +1,14 @@
+{
+  "parent": "battlegear2:block/flagpole",
+  "textures": {
+    "end": "blocks/log_birch_top",
+    "side": "blocks/log_birch"
+  },
+  "display": {
+    "thirdperson": {
+      "rotation": [ 10, -45, 170 ],
+      "translation": [ 0, 0, -2 ],
+      "scale": [ 0.75, 0.75, 0.75 ]
+    }
+  }
+}

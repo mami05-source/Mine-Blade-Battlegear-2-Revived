@@ -1,0 +1,56 @@
+{
+  "forge_marker": 1,
+  "defaults":{
+    "model": "battlegear2:flagpole_hor",
+    "uvlock": true
+  },
+  "variants": {
+    "axis":{
+      "x":{},
+      "y":{
+        "model": "battlegear2:flagpole"
+      },
+      "z":{
+        "y": 90
+      }
+    },
+    "variant":{
+      "acacia": {
+        "textures": {
+          "end": "blocks/log_acacia_top",
+          "side": "blocks/log_acacia"
+        }
+      },"birch": {
+        "textures": {
+          "end": "blocks/log_birch_top",
+          "side": "blocks/log_birch"
+        }
+      },"dark_oak": {
+        "textures": {
+          "end": "blocks/log_big_oak_top",
+          "side": "blocks/log_big_oak"
+        }
+      },"iron": {
+        "textures": {
+          "end": "blocks/iron_block",
+          "side": "blocks/iron_block"
+        }
+      },"jungle": {
+        "textures": {
+          "end": "blocks/log_jungle_top",
+          "side": "blocks/log_jungle"
+        }
+      },"oak": {
+        "textures": {
+          "end": "blocks/log_oak_top",
+          "side": "blocks/log_oak"
+        }
+      },"spruce": {
+        "textures": {
+          "end": "blocks/log_spruce_top",
+          "side": "blocks/log_spruce"
+        }
+      }
+    }
+  }
+}

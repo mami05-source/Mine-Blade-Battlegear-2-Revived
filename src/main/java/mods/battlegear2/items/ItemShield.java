@@ -1,0 +1,234 @@
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  net.minecraft.enchantment.Enchantment
+ *  net.minecraft.enchantment.EnumEnchantmentType
+ *  net.minecraft.entity.Entity
+ *  net.minecraft.entity.IProjectile
+ *  net.minecraft.entity.player.EntityPlayer
+ *  net.minecraft.entity.projectile.EntityArrow
+ *  net.minecraft.item.Item
+ *  net.minecraft.item.ItemStack
+ *  net.minecraft.nbt.NBTBase
+ *  net.minecraft.nbt.NBTTagCompound
+ *  net.minecraft.util.DamageSource
+ *  net.minecraft.util.EnumChatFormatting
+ *  net.minecraft.util.StatCollector
+ *  net.minecraftforge.fml.common.IFuelHandler
+ *  net.minecraftforge.fml.common.registry.GameRegistry
+ *  net.minecraftforge.fml.relauncher.Side
+ *  net.minecraftforge.fml.relauncher.SideOnly
+ */
+package mods.battlegear2.items;
+
+import java.util.List;
+import mods.battlegear2.api.EnchantmentHelper;
+import mods.battlegear2.api.IDyable;
+import mods.battlegear2.api.IEnchantable;
+import mods.battlegear2.api.ISheathed;
+import mods.battlegear2.api.shield.IArrowCatcher;
+import mods.battlegear2.api.shield.IArrowDisplay;
+import mods.battlegear2.api.shield.IShield;
+import mods.battlegear2.api.shield.ShieldType;
+import mods.battlegear2.enchantments.BaseEnchantment;
+import mods.battlegear2.utils.BattlegearConfig;
+import net.minecraft.enchantment.Enchantment;
+import net.minecraft.enchantment.EnumEnchantmentType;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.IProjectile;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.projectile.EntityArrow;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTBase;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.DamageSource;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.StatCollector;
+import net.minecraftforge.fml.common.IFuelHandler;
+import net.minecraftforge.fml.common.registry.GameRegistry;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
+
+public class ItemShield
+extends Item
+implements IShield,
+IDyable,
+IEnchantable,
+ISheathed,
+IArrowCatcher,
+IArrowDisplay,
+IFuelHandler {
+    public ShieldType enumShield;
+
+    public ItemShield(ShieldType enumShield) {
+        this.setCreativeTab(BattlegearConfig.customTab);
+        this.enumShield = enumShield;
+        this.setUnlocalizedName("battlegear2:shield." + enumShield.getName());
+        this.setMaxDamage(enumShield.getMaxDamage());
+        this.setMaxStackSize(1);
+        this.setHasSubtypes(false);
+        GameRegistry.registerItem((Item)this, (String)("shield." + enumShield.getName()));
+    }
+
+    @Override
+    public boolean catchArrow(ItemStack shield, EntityPlayer player, IProjectile arrow) {
+        if (arrow instanceof EntityArrow) {
+            this.setArrowCount(shield, this.getArrowCount(shield) + 1);
+            player.setArrowCountInEntity(player.getArrowCountInEntity() - 1);
+            ((EntityArrow)arrow).setDead();
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public int getArrowCount(ItemStack stack) {
+        if (stack.hasTagCompound() && stack.getTagCompound().hasKey("arrows")) {
+            return stack.getTagCompound().getShort("arrows");
+        }
+        return 0;
+    }
+
+    @Override
+    public void setArrowCount(ItemStack stack, int count) {
+        if (!stack.hasTagCompound()) {
+            stack.setTagCompound(new NBTTagCompound());
+        }
+        if (count > Short.MAX_VALUE) {
+            count = Short.MAX_VALUE;
+        }
+        stack.getTagCompound().setShort("arrows", (short)count);
+    }
+
+    @Override
+    public float getDecayRate(ItemStack shield) {
+        int use = EnchantmentHelper.getEnchantmentLevel(BaseEnchantment.shieldUsage, shield);
+        return this.enumShield.getDecayRate() * (1.0f - (float)use * 0.1f);
+    }
+
+    @Override
+    public float getRecoveryRate(ItemStack shield) {
+        int recover = EnchantmentHelper.getEnchantmentLevel(BaseEnchantment.shieldRecover, shield);
+        return 0.01f * (1.0f + (float)recover * 0.2f);
+    }
+
+    @Override
+    public boolean canBlock(ItemStack shield, DamageSource source) {
+        return !source.isUnblockable();
+    }
+
+    @Override
+    public void blockAnimation(EntityPlayer player, float dmg) {
+        player.worldObj.playSoundAtEntity((Entity)player, "battlegear2:shield", 1.0f, 1.0f);
+    }
+
+    @Override
+    public float getDamageReduction(ItemStack shield, DamageSource source) {
+        return 0.0f;
+    }
+
+    @Override
+    public float getDamageDecayRate(ItemStack shield, float amount) {
+        return this.enumShield.getDamageDecay() * amount;
+    }
+
+    @Override
+    public float getBlockAngle(ItemStack shield) {
+        return 60.0f;
+    }
+
+    @Override
+    public int getBashTimer(ItemStack shield) {
+        return 10;
+    }
+
+    @SideOnly(value=Side.CLIENT)
+    public void addInformation(ItemStack par1ItemStack, EntityPlayer par2EntityPlayer, List par3List, boolean par4) {
+        super.addInformation(par1ItemStack, par2EntityPlayer, par3List, par4);
+        par3List.add("");
+        par3List.add(EnumChatFormatting.DARK_GREEN + StatCollector.translateToLocalFormatted((String)"attribute.shield.block.time", (Object[])new Object[]{ItemStack.DECIMALFORMAT.format(1.0f / this.enumShield.getDecayRate() / 20.0f)}));
+        int arrowCount = this.getArrowCount(par1ItemStack);
+        if (arrowCount > 0) {
+            par3List.add(EnumChatFormatting.GOLD + StatCollector.translateToLocalFormatted((String)"attribute.shield.arrow.count", (Object[])new Object[]{arrowCount}));
+        }
+    }
+
+    @SideOnly(value=Side.CLIENT)
+    public int getColorFromItemStack(ItemStack stack, int renderPass) {
+        if (renderPass == 0 || this.enumShield == ShieldType.WOOD && renderPass < 2) {
+            return this.getColor(stack);
+        }
+        return super.getColorFromItemStack(stack, renderPass);
+    }
+
+    @Override
+    public boolean hasColor(ItemStack par1ItemStack) {
+        return par1ItemStack.hasTagCompound() && par1ItemStack.getTagCompound().hasKey("display") && par1ItemStack.getTagCompound().getCompoundTag("display").hasKey("color");
+    }
+
+    @Override
+    public int getColor(ItemStack par1ItemStack) {
+        NBTTagCompound nbttagcompound = par1ItemStack.getTagCompound();
+        if (nbttagcompound == null) {
+            return this.getDefaultColor(par1ItemStack);
+        }
+        NBTTagCompound nbttagcompound1 = nbttagcompound.getCompoundTag("display");
+        return nbttagcompound1 == null ? this.getDefaultColor(par1ItemStack) : (nbttagcompound1.hasKey("color") ? nbttagcompound1.getInteger("color") : this.getDefaultColor(par1ItemStack));
+    }
+
+    @Override
+    public void removeColor(ItemStack par1ItemStack) {
+        NBTTagCompound nbttagcompound1;
+        NBTTagCompound nbttagcompound = par1ItemStack.getTagCompound();
+        if (nbttagcompound != null && (nbttagcompound1 = nbttagcompound.getCompoundTag("display")).hasKey("color")) {
+            nbttagcompound1.removeTag("color");
+        }
+    }
+
+    @Override
+    public int getDefaultColor(ItemStack par1ItemStack) {
+        return this.enumShield.getDefaultRGB();
+    }
+
+    @Override
+    public void setColor(ItemStack par1ItemStack, int par2) {
+        NBTTagCompound nbttagcompound = par1ItemStack.getTagCompound();
+        if (nbttagcompound == null) {
+            nbttagcompound = new NBTTagCompound();
+            par1ItemStack.setTagCompound(nbttagcompound);
+        }
+        NBTTagCompound nbttagcompound1 = nbttagcompound.getCompoundTag("display");
+        if (!nbttagcompound.hasKey("display")) {
+            nbttagcompound.setTag("display", (NBTBase)nbttagcompound1);
+        }
+        nbttagcompound1.setInteger("color", par2);
+    }
+
+    @Override
+    public boolean isEnchantable(Enchantment baseEnchantment, ItemStack stack) {
+        return baseEnchantment.type == EnumEnchantmentType.ALL;
+    }
+
+    public int getItemEnchantability() {
+        return this.enumShield.getEnchantability();
+    }
+
+    @Override
+    public boolean sheatheOnBack(ItemStack item) {
+        return true;
+    }
+
+    public boolean getIsRepairable(ItemStack itemStack, ItemStack repair) {
+        return this.enumShield.canBeRepairedWith(repair);
+    }
+
+    public int getBurnTime(ItemStack fuel) {
+        if (fuel.getItem() == this) {
+            return 300;
+        }
+        return 0;
+    }
+}
+

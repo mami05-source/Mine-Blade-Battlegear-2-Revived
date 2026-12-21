@@ -1,0 +1,139 @@
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  net.minecraft.client.gui.GuiButton
+ *  net.minecraft.client.gui.GuiScreen
+ *  net.minecraft.client.gui.ScaledResolution
+ *  net.minecraft.client.resources.I18n
+ *  net.minecraft.item.Item
+ *  net.minecraft.item.ItemStack
+ *  net.minecraftforge.fml.client.FMLClientHandler
+ */
+package mods.battlegear2.client.gui;
+
+import mods.battlegear2.client.gui.BattlegearInGameGUI;
+import mods.battlegear2.client.gui.controls.GuiDrawButton;
+import mods.battlegear2.utils.BattlegearConfig;
+import net.minecraft.client.gui.GuiButton;
+import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.gui.ScaledResolution;
+import net.minecraft.client.resources.I18n;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraftforge.fml.client.FMLClientHandler;
+
+public final class BattlegearFakeGUI
+extends GuiScreen {
+    private final GuiScreen previous;
+    private final BattlegearInGameGUI helper = new BattlegearInGameGUI();
+
+    public BattlegearFakeGUI(GuiScreen parent) {
+        this.previous = parent;
+    }
+
+    public void initGui() {
+        this.buttonList.clear();
+        this.buttonList.add(new GuiButton(1, this.width / 2 - 100, this.height - 25, I18n.format((String)"gui.done", (Object[])new Object[0])));
+        this.buttonList.add(new GuiDrawButton(2, this.width / 2 + BattlegearConfig.quiverBarOffset[0], BattlegearConfig.quiverBarOffset[1], 41, 22, new QuiverSlotRenderer()));
+        this.buttonList.add(new GuiDrawButton(3, this.width / 2 - 91 + BattlegearConfig.shieldBarOffset[0], this.height - 35 + BattlegearConfig.shieldBarOffset[1], 182, 9, new BlockBarRenderer()));
+        this.buttonList.add(new GuiDrawButton(4, this.width / 2 - 184 + BattlegearConfig.battleBarOffset[0], this.height - 22 + BattlegearConfig.battleBarOffset[1], 62, 22, new WeaponSlotRenderer(false)));
+        this.buttonList.add(new GuiDrawButton(5, this.width / 2 + 121 + BattlegearConfig.battleBarOffset[2], this.height - 22 + BattlegearConfig.battleBarOffset[3], 62, 22, new WeaponSlotRenderer(true)));
+    }
+
+    public void drawScreen(int mouseX, int mouseY, float frame) {
+        this.drawGradientRect(0, 0, this.width, this.height, -1072689136, -804253680);
+        super.drawScreen(mouseX, mouseY, frame);
+        for (Object obj : this.buttonList) {
+            if (!((GuiButton)obj).isMouseOver()) continue;
+            this.drawCreativeTabHoveringText(I18n.format((String)("gui.fake.help" + ((GuiButton)obj).id), (Object[])new Object[0]), mouseX, mouseY);
+        }
+    }
+
+    protected void actionPerformed(GuiButton button) {
+        if (button.enabled && button.id == 1) {
+            FMLClientHandler.instance().showGuiScreen((Object)this.previous);
+        }
+    }
+
+    public void onGuiClosed() {
+        for (Object obj : this.buttonList) {
+            if (!(obj instanceof GuiDrawButton)) continue;
+            int varX = ((GuiDrawButton)((Object)obj)).getDragX();
+            int varY = ((GuiDrawButton)((Object)obj)).getDragY();
+            switch (((GuiDrawButton)((Object)obj)).id) {
+                case 2: {
+                    BattlegearConfig.quiverBarOffset[0] = BattlegearConfig.quiverBarOffset[0] + varX;
+                    BattlegearConfig.quiverBarOffset[1] = BattlegearConfig.quiverBarOffset[1] + varY;
+                    break;
+                }
+                case 3: {
+                    BattlegearConfig.shieldBarOffset[0] = BattlegearConfig.shieldBarOffset[0] + varX;
+                    BattlegearConfig.shieldBarOffset[1] = BattlegearConfig.shieldBarOffset[1] + varY;
+                    break;
+                }
+                case 4: {
+                    BattlegearConfig.battleBarOffset[0] = BattlegearConfig.battleBarOffset[0] + varX;
+                    BattlegearConfig.battleBarOffset[1] = BattlegearConfig.battleBarOffset[1] + varY;
+                    break;
+                }
+                case 5: {
+                    BattlegearConfig.battleBarOffset[2] = BattlegearConfig.battleBarOffset[2] + varX;
+                    BattlegearConfig.battleBarOffset[3] = BattlegearConfig.battleBarOffset[3] + varY;
+                }
+            }
+        }
+        BattlegearConfig.refreshGuiValues();
+    }
+
+    public final class QuiverSlotRenderer
+    implements GuiDrawButton.IDrawnHandler {
+        ItemStack dummy;
+
+        public QuiverSlotRenderer() {
+            if (BattlegearConfig.quiver != null) {
+                this.dummy = new ItemStack(BattlegearConfig.quiver);
+            }
+        }
+
+        @Override
+        public void drawElement(ScaledResolution resolution, int varX, int varY) {
+            if (this.dummy != null) {
+                BattlegearFakeGUI.this.helper.renderQuiverBar(this.dummy, 0.0f, varX, varY);
+            }
+        }
+    }
+
+    public final class BlockBarRenderer
+    implements GuiDrawButton.IDrawnHandler {
+        ItemStack dummy;
+
+        public BlockBarRenderer() {
+            if (BattlegearConfig.shield[0] != null) {
+                this.dummy = new ItemStack((Item)BattlegearConfig.shield[0]);
+            }
+        }
+
+        @Override
+        public void drawElement(ScaledResolution resolution, int varX, int varY) {
+            if (this.dummy != null) {
+                BattlegearFakeGUI.this.helper.renderBlockBar(varX, varY);
+            }
+        }
+    }
+
+    public final class WeaponSlotRenderer
+    implements GuiDrawButton.IDrawnHandler {
+        private final boolean isMainHand;
+
+        public WeaponSlotRenderer(boolean isMainHand) {
+            this.isMainHand = isMainHand;
+        }
+
+        @Override
+        public void drawElement(ScaledResolution resolution, int varX, int varY) {
+            BattlegearFakeGUI.this.helper.renderBattleSlots(varX, varY, 0.0f, this.isMainHand);
+        }
+    }
+}
+
